@@ -2,14 +2,14 @@
  * Tests for data models and Zod schemas.
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  MatrixMessageSchema,
-  MatrixUploadSchema,
-  MatrixRoomSchema,
-  MatrixVoiceCallSchema,
   APIResponseSchema,
   CallSampleType,
+  MatrixMessageSchema,
+  MatrixRoomSchema,
+  MatrixUploadSchema,
+  MatrixVoiceCallSchema,
 } from "../src/models";
 
 describe("MatrixMessageSchema", () => {

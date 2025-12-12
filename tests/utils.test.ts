@@ -2,17 +2,17 @@
  * Tests for utility functions.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { writeFile, unlink, mkdir, rm } from "node:fs/promises";
+import { mkdir, rm, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  formatFileSize,
+  getContentType,
+  isAudioFile,
+  isImageFile,
+  validateFileSize,
   validateRoomId,
   validateUserId,
-  validateFileSize,
-  isImageFile,
-  isAudioFile,
-  getContentType,
-  formatFileSize,
 } from "../src/utils";
 
 describe("validateRoomId", () => {

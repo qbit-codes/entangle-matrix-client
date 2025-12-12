@@ -10,7 +10,7 @@
  * - Error handling for voice calls
  */
 
-import { EntangleMatrixClient, CallSampleType, EntangleMatrixError } from "../src";
+import { CallSampleType, EntangleMatrixClient, EntangleMatrixError } from "../src";
 
 // Configuration
 const config = {
@@ -43,9 +43,7 @@ async function main() {
     console.log("   State:", humanCall.state);
     console.log("   Audio Source:", humanCall.audio_source);
     console.log("   Initiated At:", humanCall.initiated_at);
-    console.log(
-      "\n   This call uses natural human voice audio for a friendly conversation.\n"
-    );
+    console.log("\n   This call uses natural human voice audio for a friendly conversation.\n");
 
     // Wait a bit before next call
     await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -63,9 +61,7 @@ async function main() {
     console.log("   Call ID:", fireCall.call_id);
     console.log("   State:", fireCall.state);
     console.log("   Audio Source:", fireCall.audio_source);
-    console.log(
-      "\n   This call uses emergency/alert audio for urgent notifications.\n"
-    );
+    console.log("\n   This call uses emergency/alert audio for urgent notifications.\n");
 
     await new Promise((resolve) => setTimeout(resolve, 2000));
 
@@ -81,9 +77,7 @@ async function main() {
     console.log("   Call ID:", personCall.call_id);
     console.log("   State:", personCall.state);
     console.log("   Audio Source:", personCall.audio_source);
-    console.log(
-      "\n   This call uses person-specific voice samples for personalized audio.\n"
-    );
+    console.log("\n   This call uses person-specific voice samples for personalized audio.\n");
 
     // 4. Demonstrate call with default parameters
     console.log("4. Initiating call with default parameters...");

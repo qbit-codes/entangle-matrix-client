@@ -9,9 +9,9 @@
  * - Error handling for file operations
  */
 
-import { EntangleMatrixClient, EntangleMatrixError, ValidationError } from "../src";
-import { writeFile, mkdir, rm } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { EntangleMatrixClient, EntangleMatrixError, ValidationError } from "../src";
 
 // Configuration
 const config = {

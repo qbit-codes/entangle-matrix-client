@@ -2,48 +2,48 @@
  * Main client for the Entangle Matrix SDK.
  */
 
-import axios, { type AxiosInstance, type AxiosError, type AxiosRequestConfig } from "axios";
-import FormData from "form-data";
 import { readFile, stat } from "node:fs/promises";
 import { basename } from "node:path";
-import type { EntangleClientConfig, HealthResponse } from "./types";
-import type {
-  MatrixMessage,
-  MatrixUpload,
-  MatrixRoom,
-  MatrixVoiceCall,
-  SendMessageParams,
-  SendImageParams,
-  SendAudioParams,
-  SendFileParams,
-  InitiateCallParams,
-  CreateRoomParams,
-  APIResponse,
-} from "./models";
+import axios, { type AxiosInstance, type AxiosError, type AxiosRequestConfig } from "axios";
+import FormData from "form-data";
 import {
-  MatrixMessageSchema,
-  MatrixUploadSchema,
-  MatrixRoomSchema,
-  MatrixVoiceCallSchema,
-  APIResponseSchema,
-  CallSampleType,
-} from "./models";
-import {
-  EntangleMatrixError,
   AuthenticationError,
+  EntangleMatrixError,
   NetworkError,
-  ValidationError,
   NotFoundError,
   RateLimitError,
   ServerError,
+  ValidationError,
 } from "./exceptions";
+import type {
+  APIResponse,
+  CreateRoomParams,
+  InitiateCallParams,
+  MatrixMessage,
+  MatrixRoom,
+  MatrixUpload,
+  MatrixVoiceCall,
+  SendAudioParams,
+  SendFileParams,
+  SendImageParams,
+  SendMessageParams,
+} from "./models";
 import {
+  APIResponseSchema,
+  CallSampleType,
+  MatrixMessageSchema,
+  MatrixRoomSchema,
+  MatrixUploadSchema,
+  MatrixVoiceCallSchema,
+} from "./models";
+import type { EntangleClientConfig, HealthResponse } from "./types";
+import {
+  getContentType,
+  isAudioFile,
+  isImageFile,
+  validateFileSize,
   validateRoomId,
   validateUserId,
-  validateFileSize,
-  isImageFile,
-  isAudioFile,
-  getContentType,
 } from "./utils";
 
 /**
@@ -138,9 +138,7 @@ export class EntangleMatrixClient {
 
       // Check if API request was successful
       if (!apiResponse.success) {
-        throw new EntangleMatrixError(
-          apiResponse.error || apiResponse.message || "Request failed"
-        );
+        throw new EntangleMatrixError(apiResponse.error || apiResponse.message || "Request failed");
       }
 
       return apiResponse.data as T;
@@ -157,8 +155,7 @@ export class EntangleMatrixClient {
         // HTTP status code errors
         const status = axiosError.response.status;
         const errorData = axiosError.response.data;
-        const errorMsg =
-          errorData?.error || errorData?.message || `HTTP ${status}`;
+        const errorMsg = errorData?.error || errorData?.message || `HTTP ${status}`;
 
         if (status === 401) {
           throw new AuthenticationError(errorMsg);
@@ -287,7 +284,7 @@ export class EntangleMatrixClient {
 
     // Check file exists and size
     const stats = await stat(params.imagePath);
-    if (!await validateFileSize(params.imagePath, this.maxFileSizeMB)) {
+    if (!(await validateFileSize(params.imagePath, this.maxFileSizeMB))) {
       throw new ValidationError(
         `File size exceeds ${this.maxFileSizeMB}MB limit: ${params.imagePath}`
       );
@@ -344,7 +341,7 @@ export class EntangleMatrixClient {
       throw new ValidationError(`File is not an audio file: ${params.audioPath}`);
     }
 
-    if (!await validateFileSize(params.audioPath, this.maxFileSizeMB)) {
+    if (!(await validateFileSize(params.audioPath, this.maxFileSizeMB))) {
       throw new ValidationError(
         `File size exceeds ${this.maxFileSizeMB}MB limit: ${params.audioPath}`
       );
@@ -395,7 +392,7 @@ export class EntangleMatrixClient {
       throw new ValidationError(`Invalid room ID format: ${params.roomId}`);
     }
 
-    if (!await validateFileSize(params.filePath, this.maxFileSizeMB)) {
+    if (!(await validateFileSize(params.filePath, this.maxFileSizeMB))) {
       throw new ValidationError(
         `File size exceeds ${this.maxFileSizeMB}MB limit: ${params.filePath}`
       );

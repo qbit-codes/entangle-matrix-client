@@ -96,9 +96,7 @@ async function main() {
       console.error("   Status Code:", error.statusCode);
 
       if (error.statusCode === 404) {
-        console.error(
-          "\n   Note: Make sure the room ID exists and you have joined it."
-        );
+        console.error("\n   Note: Make sure the room ID exists and you have joined it.");
       } else if (error.statusCode === 401) {
         console.error("\n   Note: Check your API key configuration.");
       }

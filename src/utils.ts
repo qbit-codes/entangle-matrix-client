@@ -2,9 +2,9 @@
  * Utility functions for the Entangle Matrix SDK.
  */
 
+import { constants } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { extname } from "node:path";
-import { constants } from "node:fs";
 
 /**
  * MIME type mappings for common file extensions.
@@ -93,10 +93,7 @@ export function validateUserId(userId: string): boolean {
  * @param maxSizeMB - Maximum size in megabytes (default: 10)
  * @returns True if file exists and size is within limits
  */
-export async function validateFileSize(
-  filePath: string,
-  maxSizeMB = 10
-): Promise<boolean> {
+export async function validateFileSize(filePath: string, maxSizeMB = 10): Promise<boolean> {
   try {
     // Check if file exists and is readable
     await access(filePath, constants.R_OK);

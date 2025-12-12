@@ -2,25 +2,40 @@
  * Tests for EntangleMatrixClient.
  */
 
-import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import axios from "axios";
-import { writeFile, mkdir, rm } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import axios from "axios";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EntangleMatrixClient } from "../src/client";
 import {
-  ValidationError,
   AuthenticationError,
+  EntangleMatrixError,
+  NetworkError,
   NotFoundError,
   RateLimitError,
   ServerError,
-  NetworkError,
-  EntangleMatrixError,
+  ValidationError,
 } from "../src/exceptions";
 import { CallSampleType } from "../src/models";
 
 // Mock axios
 vi.mock("axios");
 const mockedAxios = vi.mocked(axios, true);
+
+// Type for mocked axios instance
+interface MockAxiosInstance {
+  request: ReturnType<typeof vi.fn>;
+  get: ReturnType<typeof vi.fn>;
+  post: ReturnType<typeof vi.fn>;
+  put: ReturnType<typeof vi.fn>;
+  delete: ReturnType<typeof vi.fn>;
+  patch: ReturnType<typeof vi.fn>;
+}
+
+// Helper to access the mocked axios instance
+interface ClientWithMock {
+  axiosInstance: MockAxiosInstance;
+}
 
 describe("EntangleMatrixClient", () => {
   let client: EntangleMatrixClient;
@@ -36,7 +51,7 @@ describe("EntangleMatrixClient", () => {
       put: vi.fn(),
       delete: vi.fn(),
       patch: vi.fn(),
-    } as any);
+    } as MockAxiosInstance);
 
     client = new EntangleMatrixClient({
       baseUrl: "http://localhost:8000",
@@ -90,7 +105,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockResolvedValue(mockResponse);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockResolvedValue(mockResponse);
 
       const health = await client.healthCheck();
       expect(health).toEqual({ status: "healthy" });
@@ -130,7 +145,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockResolvedValue(mockResponse);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockResolvedValue(mockResponse);
 
       const result = await client.sendMessage({
         roomId: "!room:example.com",
@@ -155,7 +170,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockResolvedValue(mockResponse);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockResolvedValue(mockResponse);
 
       await client.sendMessage({
         roomId: "!room:example.com",
@@ -164,7 +179,7 @@ describe("EntangleMatrixClient", () => {
         formatType: "org.matrix.custom.html",
       });
 
-      const callArgs = (client as any).axiosInstance.request.mock.calls[0][0];
+      const callArgs = (client as unknown as ClientWithMock).axiosInstance.request.mock.calls[0][0];
       expect(callArgs.data.formatted_body).toBe("<strong>Hello</strong>");
       expect(callArgs.data.format_type).toBe("org.matrix.custom.html");
     });
@@ -180,7 +195,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockRejectedValue(mockError);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockRejectedValue(mockError);
       mockedAxios.isAxiosError.mockReturnValue(true);
 
       await expect(
@@ -200,7 +215,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockRejectedValue(mockError);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockRejectedValue(mockError);
       mockedAxios.isAxiosError.mockReturnValue(true);
 
       await expect(
@@ -220,7 +235,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockRejectedValue(mockError);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockRejectedValue(mockError);
       mockedAxios.isAxiosError.mockReturnValue(true);
 
       await expect(
@@ -240,7 +255,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockRejectedValue(mockError);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockRejectedValue(mockError);
       mockedAxios.isAxiosError.mockReturnValue(true);
 
       await expect(
@@ -260,7 +275,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockRejectedValue(mockError);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockRejectedValue(mockError);
       mockedAxios.isAxiosError.mockReturnValue(true);
 
       await expect(
@@ -278,7 +293,7 @@ describe("EntangleMatrixClient", () => {
         response: undefined,
       };
 
-      (client as any).axiosInstance.request.mockRejectedValue(mockError);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockRejectedValue(mockError);
       mockedAxios.isAxiosError.mockReturnValue(true);
 
       await expect(
@@ -298,7 +313,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockResolvedValue(mockResponse);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockResolvedValue(mockResponse);
 
       await expect(
         client.sendMessage({
@@ -333,7 +348,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockResolvedValue(mockResponse);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockResolvedValue(mockResponse);
 
       const result = await client.createRoom({
         name: "Test Room",
@@ -359,7 +374,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockResolvedValue(mockResponse);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockResolvedValue(mockResponse);
 
       await client.createRoom({
         name: "Test Room",
@@ -369,7 +384,7 @@ describe("EntangleMatrixClient", () => {
         inviteUsers: ["@user:example.com"],
       });
 
-      const callArgs = (client as any).axiosInstance.request.mock.calls[0][0];
+      const callArgs = (client as unknown as ClientWithMock).axiosInstance.request.mock.calls[0][0];
       expect(callArgs.data.topic).toBe("Test topic");
       expect(callArgs.data.is_public).toBe(true);
       expect(callArgs.data.is_direct).toBe(true);
@@ -397,7 +412,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockResolvedValue(mockResponse);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockResolvedValue(mockResponse);
 
       const result = await client.joinRoom("!room:example.com");
       expect(result.room_id).toBe("!room:example.com");
@@ -431,7 +446,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockResolvedValue(mockResponse);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockResolvedValue(mockResponse);
 
       const result = await client.listRooms();
       expect(result).toHaveLength(2);
@@ -442,9 +457,7 @@ describe("EntangleMatrixClient", () => {
 
   describe("getRoomInfo", () => {
     it("should validate room ID format", async () => {
-      await expect(client.getRoomInfo("invalid-room-id")).rejects.toThrow(
-        ValidationError
-      );
+      await expect(client.getRoomInfo("invalid-room-id")).rejects.toThrow(ValidationError);
     });
 
     it("should get room info successfully", async () => {
@@ -463,7 +476,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockResolvedValue(mockResponse);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockResolvedValue(mockResponse);
 
       const result = await client.getRoomInfo("!room:example.com");
       expect(result.room_id).toBe("!room:example.com");
@@ -507,7 +520,7 @@ describe("EntangleMatrixClient", () => {
         },
       };
 
-      (client as any).axiosInstance.request.mockResolvedValue(mockResponse);
+      (client as unknown as ClientWithMock).axiosInstance.request.mockResolvedValue(mockResponse);
 
       const result = await client.initiateCall({
         roomId: "!room:example.com",

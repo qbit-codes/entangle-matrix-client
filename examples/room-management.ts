@@ -92,9 +92,7 @@ async function main() {
       for (const room of allRooms.slice(0, 10)) {
         // Show first 10
         const roomType = room.is_direct ? "[DM]" : room.is_encrypted ? "[🔒]" : "";
-        console.log(
-          `   ${roomType} ${room.name || "Unnamed"}`
-        );
+        console.log(`   ${roomType} ${room.name || "Unnamed"}`);
         console.log(`       ID: ${room.room_id}`);
         console.log(`       Members: ${room.member_count}`);
         if (room.topic) {
